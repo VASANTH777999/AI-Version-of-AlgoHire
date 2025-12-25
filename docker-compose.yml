@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: algohire-postgres
+    environment:
+      POSTGRES_USER: algohire
+      POSTGRES_PASSWORD: algohire123
+      POSTGRES_DB: algohire_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U algohire -d algohire_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - algohire-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: algohire-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/var/lib/redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - algohire-network
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: algohire-backend
+    environment:
+      DATABASE_URL: postgresql://algohire:algohire123@postgres:5432/algohire_ai
+      REDIS_URL: redis://redis:6379
+      GROQ_API_KEY: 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
+      PORT: 4000
+      NODE_ENV: production
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./Video Testset Data_Video Forge Hackathon:/app/Video Testset Data_Video Forge Hackathon:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - algohire-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: algohire-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - algohire-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  algohire-network:
+    driver: bridge
