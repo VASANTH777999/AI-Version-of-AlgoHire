@@ -1,3 +1,6 @@
+FIRST MAKE SURE YOU DOWNLOAD THE DATASET AND STORE IN THE PROJECT FOLDER - https://drive.google.com/drive/folders/1whNo2Uey61dmLz9-aDlXVwLifyDKyqWe?usp=sharing
+
+
 # ALgoHire Video Platform
 
 A full-stack video processing platform with AI assistant, built with React, TypeScript, Express, PostgreSQL, Redis, and Groq AI.
@@ -379,3 +382,4 @@ Contributions welcome! Please open an issue or submit a pull request.
 ---
 
 **Built with ❤️ using TypeScript, React, and Groq AI**
+
